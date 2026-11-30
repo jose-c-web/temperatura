@@ -1,2 +1,0 @@
-# temperatura
-aaaaaaaaaaaaaaaa
