@@ -13,9 +13,9 @@
     .connect,.panel,.metric{background:linear-gradient(145deg,rgba(25,43,36,.98),rgba(18,34,28,.98));border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}.connect{padding:15px;margin-bottom:15px}.connect-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}.connect h2{font-size:14px;margin:0}.hint{font-size:12px;color:var(--muted)}.connect-row{display:flex;gap:9px}.connect input{min-width:0;flex:1}.input,button{font:inherit;border-radius:10px;border:1px solid var(--border);padding:11px 13px}.input{background:#0d1b16;color:var(--text);outline:none}.input:focus{border-color:#68b68a;box-shadow:0 0 0 3px rgba(104,182,138,.12)}button{background:var(--green);color:white;font-weight:750;cursor:pointer;border-color:#3b936b}button:hover{filter:brightness(1.12)}button.secondary{background:#20382d;border-color:var(--border);color:var(--mint)}.statusline{min-height:24px;margin-top:9px;color:var(--muted);font-size:13px}.statusline.error{color:var(--bad)}.statusline.ok{color:var(--good)}
     .section-title{font-size:15px;margin:22px 0 10px;color:#d8ebdf}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{padding:16px;min-height:112px}.metric-label{color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}.metric-value{font-size:clamp(23px,3vw,32px);font-weight:800;letter-spacing:-.03em;margin-top:10px}.metric-value small{font-size:14px;color:var(--muted);font-weight:600}.metric-note{font-size:12px;color:var(--muted);margin-top:4px}.state{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;margin-top:12px;background:#293a31;color:var(--muted)}.state.good{background:rgba(71,154,98,.18);color:var(--good)}.state.warn{background:rgba(220,166,68,.16);color:var(--warn)}.state.bad{background:rgba(212,93,84,.15);color:var(--bad)}
     .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.summary .metric{min-height:96px}.summary .metric-value{font-size:25px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{padding:17px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.panel h3{font-size:15px;margin:0}.chart-caption{color:var(--muted);font-size:11px}.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{fill:#a9beb0;font:11px system-ui,Arial}.chart .grid{stroke:#2b4438;stroke-width:1}.chart .line{fill:none;stroke:#78c99a;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.chart .point{fill:#c3f0d2;stroke:#173a2b;stroke-width:1.5}
-    .history{margin-top:12px;overflow:hidden}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border)}th{background:#1b3429;color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.04em}tbody tr:hover{background:rgba(255,255,255,.025)}.led{font-weight:800}.led.on{color:var(--good)}.led.off{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:24px}
+    .gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gauge-panel{padding:17px;min-width:0}.gauge-svg{display:block;width:100%;max-width:390px;height:auto;margin:0 auto}.gauge-track{fill:none;stroke:#2b4438;stroke-width:18;stroke-linecap:round}.gauge-progress{fill:none;stroke:var(--good);stroke-width:18;stroke-linecap:round;stroke-dasharray:386;stroke-dashoffset:386;transition:stroke-dashoffset .55s ease,stroke .25s ease}.gauge-progress.good{stroke:var(--good)}.gauge-progress.warn{stroke:var(--warn)}.gauge-progress.bad{stroke:var(--bad)}.gauge-number{fill:var(--text);font:800 31px system-ui,Arial;text-anchor:middle}.gauge-caption{margin-top:-2px;text-align:center;color:var(--muted);font-size:12px}.gauge-scale{display:flex;justify-content:space-between;gap:8px;margin:0 10px;color:var(--muted);font-size:11px}
     details{margin-top:13px}.settings{padding:15px;margin-top:9px}.settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.settings label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.settings input{width:100%}.settings-actions{display:flex;align-items:center;gap:10px;margin-top:12px}.footer{margin-top:18px;color:#82998b;font-size:12px}.footer strong{color:var(--mint)}
-    @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.top{align-items:flex-start}}
+    @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.gauges{grid-template-columns:1fr}.top{align-items:flex-start}}
     @media(max-width:520px){.wrap{padding:19px 13px 30px}.top{display:block}.live{display:inline-flex;margin-top:13px}.connect-row{flex-direction:column}.connect-row button{width:100%}.metrics{gap:9px}.metric{padding:13px;min-height:105px}.metric-value{font-size:24px}.summary{grid-template-columns:1fr}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>
@@ -80,14 +80,28 @@
       <article class="panel"><div class="panel-head"><h3>Umidade (%)</h3><span class="chart-caption">Leituras de hoje</span></div><svg id="humChart" class="chart" viewBox="0 0 760 260" role="img" aria-label="Gráfico de umidade ao longo do dia"></svg></article>
     </section>
 
-    <section class="panel history">
-      <div class="panel-head"><h3>Histórico recente</h3><span class="chart-caption">Até 30 registros mais recentes</span></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Data e hora</th><th>Luminosidade (ADC)</th><th>Temperatura</th><th>Umidade</th><th>LED</th></tr></thead>
-          <tbody id="historyBody"><tr><td class="empty" colspan="5">Aguardando conexão com a planilha...</td></tr></tbody>
-        </table>
-      </div>
+    <h2 class="section-title">Indicadores Gauge em tempo real</h2>
+    <section class="gauges" aria-label="Indicadores de temperatura e umidade">
+      <article class="panel gauge-panel">
+        <div class="panel-head"><h3>Temperatura atual</h3><span class="chart-caption">Escala de 0 a 50 °C</span></div>
+        <svg id="tempGauge" class="gauge-svg" viewBox="0 0 320 190" role="img" aria-label="Gauge de temperatura atual">
+          <path class="gauge-track" d="M 37 150 A 123 123 0 0 1 283 150"></path>
+          <path id="tempGaugeArc" class="gauge-progress" d="M 37 150 A 123 123 0 0 1 283 150"></path>
+          <text id="tempGaugeValue" class="gauge-number" x="160" y="137">—</text>
+        </svg>
+        <div id="tempGaugeCaption" class="gauge-caption">Aguardando leitura</div>
+        <div class="gauge-scale"><span>0 °C</span><span>50 °C</span></div>
+      </article>
+      <article class="panel gauge-panel">
+        <div class="panel-head"><h3>Umidade atual</h3><span class="chart-caption">Escala de 0 a 100%</span></div>
+        <svg id="humGauge" class="gauge-svg" viewBox="0 0 320 190" role="img" aria-label="Gauge de umidade atual">
+          <path class="gauge-track" d="M 37 150 A 123 123 0 0 1 283 150"></path>
+          <path id="humGaugeArc" class="gauge-progress" d="M 37 150 A 123 123 0 0 1 283 150"></path>
+          <text id="humGaugeValue" class="gauge-number" x="160" y="137">—</text>
+        </svg>
+        <div id="humGaugeCaption" class="gauge-caption">Aguardando leitura</div>
+        <div class="gauge-scale"><span>0%</span><span>100%</span></div>
+      </article>
     </section>
     <footer class="footer"><strong>Grupo 5 · Sistema de monitoramento de estufa.</strong> A aba Dados mantém os valores brutos; as unidades são exibidas apenas neste painel. Os indicadores e gráficos consideram as leituras válidas recebidas do Apps Script. As faixas de status são ajustáveis e não substituem orientação específica para a cultura.</footer>
   </main>
@@ -189,27 +203,29 @@
       $('tempRange').textContent = `Faixa configurada: ${numberPt(tMin)}–${numberPt(tMax)} °C`;
       $('humRange').textContent = `Faixa configurada: ${numberPt(hMin, 0)}–${numberPt(hMax, 0)}%`;
 
+      renderGauge('temp', latest ? latest.temperatura : NaN, 50, '°C', !!latest && latest.temperatura >= tMin && latest.temperatura <= tMax);
+      renderGauge('hum', latest ? latest.umidade : NaN, 100, '%', !!latest && latest.umidade >= hMin && latest.umidade <= hMax, 0);
       renderChart('tempChart', today, 'temperatura', '°C');
       renderChart('humChart', today, 'umidade', '%');
-      renderHistory(readings.slice(-30).reverse());
       $('updatedAt').textContent = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
     }
-    function renderHistory(items) {
-      const body = $('historyBody');
-      body.replaceChildren();
-      if (!items.length) {
-        const row = document.createElement('tr');
-        const cell = document.createElement('td');
-        cell.colSpan = 5; cell.className = 'empty'; cell.textContent = 'Nenhuma leitura válida foi retornada.';
-        row.appendChild(cell); body.appendChild(row); return;
+    function renderGauge(prefix, value, scaleMax, unit, isInRange, digits = 1) {
+      const arc = $(`${prefix}GaugeArc`);
+      const valueLabel = $(`${prefix}GaugeValue`);
+      const caption = $(`${prefix}GaugeCaption`);
+      const arcLength = 386;
+      if (!Number.isFinite(value)) {
+        arc.style.strokeDashoffset = arcLength;
+        arc.className.baseVal = 'gauge-progress';
+        valueLabel.textContent = '—';
+        caption.textContent = 'Aguardando leitura';
+        return;
       }
-      items.forEach(item => {
-        const row = document.createElement('tr');
-        const values = [item.dataHora, Math.round(item.luminosidade).toLocaleString('pt-BR'), `${numberPt(item.temperatura)} °C`, `${numberPt(item.umidade)}%`];
-        values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
-        const ledCell = document.createElement('td'); ledCell.textContent = item.led; ledCell.className = 'led ' + (item.led === 'LIGADO' ? 'on' : 'off'); row.appendChild(ledCell);
-        body.appendChild(row);
-      });
+      const ratio = Math.max(0, Math.min(1, value / scaleMax));
+      arc.style.strokeDashoffset = String(arcLength * (1 - ratio));
+      arc.className.baseVal = 'gauge-progress ' + (isInRange ? 'good' : 'warn');
+      valueLabel.textContent = `${numberPt(value, digits)} ${unit}`;
+      caption.textContent = isInRange ? 'Dentro da faixa configurada' : 'Fora da faixa configurada';
     }
     function renderChart(svgId, items, key, unit) {
       const svg = $(svgId);
