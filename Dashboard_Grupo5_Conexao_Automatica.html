@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173a32">
+  <title>Dashboard IoT — Grupo 5</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c1714;--surface:#14231e;--surface2:#192b24;--border:#2b4438;--green:#2e7d5b;--mint:#bce5ce;--text:#eef7f0;--muted:#a9beb0;--warn:#f6c768;--bad:#f29b92;--good:#8fd5a8;--shadow:0 14px 34px rgba(0,0,0,.18)}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#1a3429 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1220px;margin:0 auto;padding:28px 22px 42px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.title{margin:5px 0 3px;font-size:clamp(25px,4vw,36px);line-height:1.15}.subtitle{margin:0;color:var(--muted)}
+    .live{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);white-space:nowrap;background:rgba(20,35,30,.8)}.dot{width:9px;height:9px;border-radius:50%;background:#82958a}.dot.on{background:#70d493;box-shadow:0 0 0 4px rgba(112,212,147,.14)}
+    .connect,.panel,.metric{background:linear-gradient(145deg,rgba(25,43,36,.98),rgba(18,34,28,.98));border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}.connect{padding:15px;margin-bottom:15px}.connect-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}.connect h2{font-size:14px;margin:0}.hint{font-size:12px;color:var(--muted)}.connect-row{display:flex;gap:9px}.connect input{min-width:0;flex:1}.input,button{font:inherit;border-radius:10px;border:1px solid var(--border);padding:11px 13px}.input{background:#0d1b16;color:var(--text);outline:none}.input:focus{border-color:#68b68a;box-shadow:0 0 0 3px rgba(104,182,138,.12)}button{background:var(--green);color:white;font-weight:750;cursor:pointer;border-color:#3b936b}button:hover{filter:brightness(1.12)}button.secondary{background:#20382d;border-color:var(--border);color:var(--mint)}.statusline{min-height:24px;margin-top:9px;color:var(--muted);font-size:13px}.statusline.error{color:var(--bad)}.statusline.ok{color:var(--good)}
+    .section-title{font-size:15px;margin:22px 0 10px;color:#d8ebdf}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{padding:16px;min-height:112px}.metric-label{color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}.metric-value{font-size:clamp(23px,3vw,32px);font-weight:800;letter-spacing:-.03em;margin-top:10px}.metric-value small{font-size:14px;color:var(--muted);font-weight:600}.metric-note{font-size:12px;color:var(--muted);margin-top:4px}.state{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;margin-top:12px;background:#293a31;color:var(--muted)}.state.good{background:rgba(71,154,98,.18);color:var(--good)}.state.warn{background:rgba(220,166,68,.16);color:var(--warn)}.state.bad{background:rgba(212,93,84,.15);color:var(--bad)}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.summary .metric{min-height:96px}.summary .metric-value{font-size:25px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{padding:17px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.panel h3{font-size:15px;margin:0}.chart-caption{color:var(--muted);font-size:11px}.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{fill:#a9beb0;font:11px system-ui,Arial}.chart .grid{stroke:#2b4438;stroke-width:1}.chart .line{fill:none;stroke:#78c99a;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.chart .point{fill:#c3f0d2;stroke:#173a2b;stroke-width:1.5}
+    .history{margin-top:12px;overflow:hidden}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border)}th{background:#1b3429;color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.04em}tbody tr:hover{background:rgba(255,255,255,.025)}.led{font-weight:800}.led.on{color:var(--good)}.led.off{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:24px}
+    details{margin-top:13px}.settings{padding:15px;margin-top:9px}.settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.settings label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.settings input{width:100%}.settings-actions{display:flex;align-items:center;gap:10px;margin-top:12px}.footer{margin-top:18px;color:#82998b;font-size:12px}.footer strong{color:var(--mint)}
+    @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.top{align-items:flex-start}}
+    @media(max-width:520px){.wrap{padding:19px 13px 30px}.top{display:block}.live{display:inline-flex;margin-top:13px}.connect-row{flex-direction:column}.connect-row button{width:100%}.metrics{gap:9px}.metric{padding:13px;min-height:105px}.metric-value{font-size:24px}.summary{grid-template-columns:1fr}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div>
+        <div class="eyebrow">Monitoramento IoT • Estufa</div>
+        <h1 class="title">🌿 Dashboard — Grupo 5</h1>
+        <p class="subtitle">ESP32 · DHT11 · LDR · Google Sheets</p>
+      </div>
+      <div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">Aguardando conexão</span></div>
+    </header>
+
+    <section class="connect" aria-label="Conexão com Apps Script">
+      <div class="connect-head"><h2>Conexão com a planilha</h2><span class="hint">Endereço da implantação já configurado</span></div>
+      <div class="connect-row">
+        <button id="refreshBtn" class="secondary" type="button">Atualizar agora</button>
+      </div>
+      <div id="status" class="statusline">Conectando automaticamente ao Google Sheets…</div>
+    </section>
+
+    <h2 class="section-title">Leitura mais recente</h2>
+    <section class="metrics">
+      <article class="metric"><div class="metric-label">Temperatura atual</div><div id="tempNow" class="metric-value">—</div><div class="metric-note">Última medição recebida</div></article>
+      <article class="metric"><div class="metric-label">Umidade atual</div><div id="humNow" class="metric-value">—</div><div class="metric-note">Última medição recebida</div></article>
+      <article class="metric"><div class="metric-label">Luminosidade atual</div><div id="lightNow" class="metric-value">—</div><div class="metric-note">Valor ADC · escala 0–4095</div></article>
+      <article class="metric"><div class="metric-label">Estado do LED</div><div id="ledNow" class="metric-value">—</div><div class="metric-note" id="lastReading">Última leitura: —</div></article>
+    </section>
+
+    <h2 class="section-title">Resumo de hoje</h2>
+    <section class="summary">
+      <article class="metric"><div class="metric-label">Temperatura</div><div id="tempStats" class="metric-value">—</div><div class="metric-note">Máx. · Mín. · Média</div></article>
+      <article class="metric"><div class="metric-label">Umidade</div><div id="humStats" class="metric-value">—</div><div class="metric-note">Máx. · Mín. · Média</div></article>
+      <article class="metric"><div class="metric-label">Leituras válidas</div><div id="countToday" class="metric-value">—</div><div class="metric-note">Registros do dia atual carregados</div></article>
+    </section>
+
+    <h2 class="section-title">Condições monitoradas</h2>
+    <section class="metrics">
+      <article class="metric"><div class="metric-label">Status de temperatura</div><div id="tempState" class="state">Aguardando dados</div><div class="metric-note" id="tempRange">Faixa configurada: 18–30 °C</div></article>
+      <article class="metric"><div class="metric-label">Status de umidade</div><div id="humState" class="state">Aguardando dados</div><div class="metric-note" id="humRange">Faixa configurada: 40–70%</div></article>
+      <article class="metric"><div class="metric-label">Intervalo de atualização</div><div class="metric-value">5 <small>seg</small></div><div class="metric-note">Consulta automática ao Apps Script</div></article>
+      <article class="metric"><div class="metric-label">Última atualização do painel</div><div id="updatedAt" class="metric-value">—</div><div class="metric-note">Horário deste navegador</div></article>
+    </section>
+
+    <details>
+      <summary class="section-title" style="cursor:pointer">⚙️ Ajustar faixas de status</summary>
+      <div class="panel settings">
+        <div class="settings-grid">
+          <div><label for="tempMin">Temperatura mínima (°C)</label><input class="input" id="tempMin" type="number" step="0.1" value="18"></div>
+          <div><label for="tempMax">Temperatura máxima (°C)</label><input class="input" id="tempMax" type="number" step="0.1" value="30"></div>
+          <div><label for="humMin">Umidade mínima (%)</label><input class="input" id="humMin" type="number" step="1" min="0" max="100" value="40"></div>
+          <div><label for="humMax">Umidade máxima (%)</label><input class="input" id="humMax" type="number" step="1" min="0" max="100" value="70"></div>
+        </div>
+        <div class="settings-actions"><button id="applySettings" type="button">Aplicar limites</button><span class="hint">Valores iniciais de referência; ajuste conforme a cultura da estufa.</span></div>
+      </div>
+    </details>
+
+    <h2 class="section-title">Variação ao longo do dia</h2>
+    <section class="charts">
+      <article class="panel"><div class="panel-head"><h3>Temperatura (°C)</h3><span class="chart-caption">Leituras de hoje</span></div><svg id="tempChart" class="chart" viewBox="0 0 760 260" role="img" aria-label="Gráfico de temperatura ao longo do dia"></svg></article>
+      <article class="panel"><div class="panel-head"><h3>Umidade (%)</h3><span class="chart-caption">Leituras de hoje</span></div><svg id="humChart" class="chart" viewBox="0 0 760 260" role="img" aria-label="Gráfico de umidade ao longo do dia"></svg></article>
+    </section>
+
+    <section class="panel history">
+      <div class="panel-head"><h3>Histórico recente</h3><span class="chart-caption">Até 30 registros mais recentes</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data e hora</th><th>Luminosidade (ADC)</th><th>Temperatura</th><th>Umidade</th><th>LED</th></tr></thead>
+          <tbody id="historyBody"><tr><td class="empty" colspan="5">Aguardando conexão com a planilha...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="footer"><strong>Grupo 5 · Sistema de monitoramento de estufa.</strong> A aba Dados mantém os valores brutos; as unidades são exibidas apenas neste painel. Os indicadores e gráficos consideram as leituras válidas recebidas do Apps Script. As faixas de status são ajustáveis e não substituem orientação específica para a cultura.</footer>
+  </main>
+
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    // URL fixa da implantação atual do Web App do Apps Script.
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz1s0lGOgOjLOT5dV5poIZb4ITNIU6JspyglmeWE72af1Ae5ZEeNeDEBAOPYkVSzB9E/exec';
+    const POLL_MS = 5000;
+    const API_LIMIT = 500;
+    let callbackCounter = 0;
+    let requestInProgress = false;
+    let pollTimer = null;
+    let currentReadings = [];
+
+    function setStatus(message, kind = '') {
+      const el = $('status');
+      el.textContent = message;
+      el.className = 'statusline' + (kind ? ' ' + kind : '');
+    }
+    function setConnection(connected, label) {
+      $('liveDot').classList.toggle('on', connected);
+      $('liveLabel').textContent = label;
+    }
+    function parseDateTime(value) {
+      if (value instanceof Date) return value;
+      const match = String(value || '').match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
+      if (!match) return null;
+      const [, dd, mm, yyyy, hh, min, sec = '0'] = match;
+      const date = new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min), Number(sec));
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+    function isToday(date) {
+      const now = new Date();
+      return date && date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+    }
+    function normalizeReadings(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item) => {
+        if (!item || typeof item !== 'object') return null;
+        const date = parseDateTime(item.dataHora);
+        const light = Number(item.luminosidade);
+        const temp = Number(item.temperatura);
+        const hum = Number(item.umidade);
+        const led = String(item.led || '').trim().toUpperCase();
+        if (!date || !Number.isFinite(light) || light < 0 || light > 4095 ||
+            !Number.isFinite(temp) || temp < -40 || temp > 80 ||
+            !Number.isFinite(hum) || hum < 0 || hum > 100 ||
+            !['LIGADO', 'DESLIGADO'].includes(led)) return null;
+        return { dataHora: String(item.dataHora), date, luminosidade: light, temperatura: temp, umidade: hum, led };
+      }).filter(Boolean).sort((a, b) => a.date - b.date);
+    }
+    function numberPt(value, digits = 1) {
+      return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+    function average(items, key) {
+      return items.reduce((sum, item) => sum + item[key], 0) / items.length;
+    }
+    function renderStatus(elementId, value, min, max, unit) {
+      const el = $(elementId);
+      el.className = 'state';
+      if (!Number.isFinite(value)) { el.textContent = 'Sem dados'; return; }
+      if (value < min || value > max) {
+        el.textContent = 'ATENÇÃO';
+        el.classList.add('warn');
+      } else {
+        el.textContent = 'ADEQUADA';
+        el.classList.add('good');
+      }
+    }
+    function updateDashboard(readings) {
+      currentReadings = readings;
+      const latest = readings.length ? readings[readings.length - 1] : null;
+      const today = readings.filter(item => isToday(item.date));
+
+      $('tempNow').innerHTML = latest ? `${numberPt(latest.temperatura)} <small>°C</small>` : '—';
+      $('humNow').innerHTML = latest ? `${numberPt(latest.umidade)} <small>%</small>` : '—';
+      $('lightNow').textContent = latest ? Math.round(latest.luminosidade).toLocaleString('pt-BR') : '—';
+      $('ledNow').textContent = latest ? latest.led : '—';
+      $('ledNow').style.color = latest && latest.led === 'LIGADO' ? 'var(--good)' : 'var(--text)';
+      $('lastReading').textContent = latest ? `Última leitura: ${latest.dataHora}` : 'Última leitura: —';
+
+      if (today.length) {
+        const t = today.map(x => x.temperatura), h = today.map(x => x.umidade);
+        $('tempStats').textContent = `${numberPt(Math.max(...t))} / ${numberPt(Math.min(...t))} / ${numberPt(average(today, 'temperatura'))}`;
+        $('humStats').textContent = `${numberPt(Math.max(...h))} / ${numberPt(Math.min(...h))} / ${numberPt(average(today, 'umidade'))}`;
+      } else {
+        $('tempStats').textContent = '—';
+        $('humStats').textContent = '—';
+      }
+      $('countToday').textContent = today.length.toLocaleString('pt-BR');
+
+      const tMin = Number($('tempMin').value), tMax = Number($('tempMax').value);
+      const hMin = Number($('humMin').value), hMax = Number($('humMax').value);
+      renderStatus('tempState', latest ? latest.temperatura : NaN, tMin, tMax, '°C');
+      renderStatus('humState', latest ? latest.umidade : NaN, hMin, hMax, '%');
+      $('tempRange').textContent = `Faixa configurada: ${numberPt(tMin)}–${numberPt(tMax)} °C`;
+      $('humRange').textContent = `Faixa configurada: ${numberPt(hMin, 0)}–${numberPt(hMax, 0)}%`;
+
+      renderChart('tempChart', today, 'temperatura', '°C');
+      renderChart('humChart', today, 'umidade', '%');
+      renderHistory(readings.slice(-30).reverse());
+      $('updatedAt').textContent = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    }
+    function renderHistory(items) {
+      const body = $('historyBody');
+      body.replaceChildren();
+      if (!items.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 5; cell.className = 'empty'; cell.textContent = 'Nenhuma leitura válida foi retornada.';
+        row.appendChild(cell); body.appendChild(row); return;
+      }
+      items.forEach(item => {
+        const row = document.createElement('tr');
+        const values = [item.dataHora, Math.round(item.luminosidade).toLocaleString('pt-BR'), `${numberPt(item.temperatura)} °C`, `${numberPt(item.umidade)}%`];
+        values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
+        const ledCell = document.createElement('td'); ledCell.textContent = item.led; ledCell.className = 'led ' + (item.led === 'LIGADO' ? 'on' : 'off'); row.appendChild(ledCell);
+        body.appendChild(row);
+      });
+    }
+    function renderChart(svgId, items, key, unit) {
+      const svg = $(svgId);
+      const NS = 'http://www.w3.org/2000/svg';
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const width = 760, height = 260, left = 54, right = 20, top = 18, bottom = 34;
+      const plotW = width - left - right, plotH = height - top - bottom;
+      if (!items.length) {
+        const text = document.createElementNS(NS, 'text');
+        text.setAttribute('x', width / 2); text.setAttribute('y', height / 2);
+        text.setAttribute('text-anchor', 'middle'); text.textContent = 'Sem leituras de hoje'; svg.appendChild(text); return;
+      }
+      let min = Math.min(...items.map(x => x[key])), max = Math.max(...items.map(x => x[key]));
+      if (min === max) { min -= 1; max += 1; }
+      const pad = (max - min) * 0.14; min -= pad; max += pad;
+      const xAt = index => left + (items.length === 1 ? plotW / 2 : (index / (items.length - 1)) * plotW);
+      const yAt = value => top + ((max - value) / (max - min)) * plotH;
+      for (let i = 0; i <= 4; i++) {
+        const y = top + (plotH / 4) * i;
+        const val = max - ((max - min) / 4) * i;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', left); line.setAttribute('x2', width - right); line.setAttribute('y1', y); line.setAttribute('y2', y); line.setAttribute('class', 'grid'); svg.appendChild(line);
+        const label = document.createElementNS(NS, 'text');
+        label.setAttribute('x', left - 9); label.setAttribute('y', y + 4); label.setAttribute('text-anchor', 'end');
+        label.textContent = `${numberPt(val, 1)}${unit}`; svg.appendChild(label);
+      }
+      const points = items.map((item, index) => `${xAt(index)},${yAt(item[key])}`).join(' ');
+      const poly = document.createElementNS(NS, 'polyline'); poly.setAttribute('points', points); poly.setAttribute('class', 'line'); svg.appendChild(poly);
+      items.forEach((item, index) => {
+        const circle = document.createElementNS(NS, 'circle'); circle.setAttribute('cx', xAt(index)); circle.setAttribute('cy', yAt(item[key])); circle.setAttribute('r', items.length > 80 ? 2.2 : 3.5); circle.setAttribute('class', 'point');
+        const title = document.createElementNS(NS, 'title'); title.textContent = `${item.dataHora}: ${numberPt(item[key])}${unit}`; circle.appendChild(title); svg.appendChild(circle);
+      });
+      const first = items[0].date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+      const last = items[items.length - 1].date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+      [[left, first], [width - right, last]].forEach(([x, labelText]) => {
+        const label = document.createElementNS(NS, 'text'); label.setAttribute('x', x); label.setAttribute('y', height - 8);
+        label.setAttribute('text-anchor', x === left ? 'start' : 'end'); label.textContent = labelText; svg.appendChild(label);
+      });
+    }
+    function finishRequest() { requestInProgress = false; }
+    function fetchReadings() {
+      const apiUrl = API_URL;
+      if (requestInProgress) return;
+      requestInProgress = true;
+      setStatus('Consultando as leituras da planilha…');
+      const callback = `receberGrupo5_${++callbackCounter}`;
+      const script = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true; clearTimeout(timeout); script.remove(); delete window[callback]; finishRequest();
+      };
+      window[callback] = (payload) => {
+        if (done) return;
+        cleanup();
+        if (!payload || payload.ok !== true || !Array.isArray(payload.leituras)) {
+          setConnection(false, 'Erro na consulta');
+          setStatus(payload && payload.erro ? `Erro do Apps Script: ${payload.erro}` : 'Resposta do Apps Script inválida.', 'error'); return;
+        }
+        const valid = normalizeReadings(payload.leituras);
+        updateDashboard(valid);
+        setConnection(true, 'Conectado');
+        const newest = valid.length ? ` Última leitura: ${valid[valid.length - 1].dataHora}.` : '';
+        setStatus(`Conectado • ${valid.length} leitura(s) válida(s).${newest}`, 'ok');
+      };
+      script.onerror = () => { cleanup(); setConnection(false, 'Falha na conexão'); setStatus('Não foi possível consultar o Apps Script. Confira a URL e a publicação do Web App.', 'error'); };
+      const timeout = setTimeout(() => { cleanup(); setConnection(false, 'Sem resposta'); setStatus('Tempo esgotado. Verifique se o Web App foi publicado com acesso permitido e com o código atualizado.', 'error'); }, 15000);
+      const separator = apiUrl.includes('?') ? '&' : '?';
+      script.src = `${apiUrl}${separator}acao=leituras&limite=${API_LIMIT}&callback=${callback}&_=${Date.now()}`;
+      document.head.appendChild(script);
+    }
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      fetchReadings();
+      pollTimer = setInterval(fetchReadings, POLL_MS);
+    }
+    $('refreshBtn').addEventListener('click', fetchReadings);
+    $('applySettings').addEventListener('click', () => {
+      const tMin = Number($('tempMin').value), tMax = Number($('tempMax').value);
+      const hMin = Number($('humMin').value), hMax = Number($('humMax').value);
+      if (![tMin, tMax, hMin, hMax].every(Number.isFinite) || tMin >= tMax || hMin < 0 || hMax > 100 || hMin >= hMax) {
+        setStatus('Confira os limites: mínimo deve ser menor que máximo; umidade deve ficar entre 0 e 100%.', 'error'); return;
+      }
+      if (currentReadings.length) updateDashboard(currentReadings);
+      else {
+        $('tempRange').textContent = `Faixa configurada: ${numberPt(tMin)}–${numberPt(tMax)} °C`;
+        $('humRange').textContent = `Faixa configurada: ${numberPt(hMin, 0)}–${numberPt(hMax, 0)}%`;
+      }
+      setStatus('Limites de status atualizados neste painel.', 'ok');
+    });
+    // Inicia a consulta assim que o HTML termina de carregar; não é necessário colar URL.
+    startPolling();
+  </script>
+</body>
+</html>
